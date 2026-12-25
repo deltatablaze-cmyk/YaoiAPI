@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YaoiAPI — Animasu REST API</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; line-height: 1.6; }
+  code { background: #f0f0f0; padding: .1em .35em; border-radius: .3em; }
+  li { margin: .35rem 0; }
+</style>
+</head>
+<body>
+<h1>YaoiAPI</h1>
+<p>REST API scraper Animasu, dibungkus dari library
+<a href="https://github.com/angga7togk/YaoiAPI">angga7togk/YaoiAPI</a> (MIT)
+untuk Vercel. Semua endpoint mengembalikan JSON <code>{ status, data }</code>.</p>
+<ul>
+  <li><a href="/api/health"><code>GET /api/health</code></a> — cek upstream Animasu</li>
+  <li><a href="/api/animes?search=naruto"><code>GET /api/animes?search=naruto&amp;page=1</code></a></li>
+  <li><code>GET /api/anime/:slug</code> — detail + daftar episode</li>
+  <li><code>GET /api/streams/:episodeSlug</code> — server stream episode</li>
+  <li><a href="/api/genres"><code>GET /api/genres</code></a></li>
+  <li><a href="/api/characters"><code>GET /api/characters</code></a></li>
+  <li><a href="/api/schedule"><code>GET /api/schedule</code></a></li>
+  <li><a href="/api/day/senin"><code>GET /api/day/:hari</code></a></li>
+  <li><a href="/api/alphabet/a"><code>GET /api/alphabet/:huruf?page=1</code></a></li>
+</ul>
+</body>
+</html>

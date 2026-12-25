@@ -17,7 +17,7 @@ import * as cheerio from "cheerio";
 import cache from "../cache";
 import { callGetAnimeDetail, callGetAnimes } from "../event/event";
 const PREFIX_CACHE = "animasu";
-const BASE_URL = process.env.ANIMASU_BASE_URL || "https://v9.animasu.cc";
+const BASE_URL = process.env.ANIMASU_BASE_URL || "https://v21.animasu.dog";
 
 async function getAnimes(
   params?: AnimesParams,
@@ -98,7 +98,7 @@ async function getAnimes(
       hasNext,
     };
 
-    cache.set(cacheKey, data);
+    if (data.data.length) cache.set(cacheKey, data);
 
     // call event
     callGetAnimes({
@@ -298,7 +298,7 @@ async function getAnime(
       episodes,
       batches,
     };
-    cache.set(cacheKey, data);
+    if (data.title) cache.set(cacheKey, data);
 
     // call event
     callGetAnimeDetail({
@@ -336,7 +336,7 @@ async function getStreams(
         });
       }
     });
-    cache.set(cacheKey, streams);
+    if (streams.length) cache.set(cacheKey, streams);
     return streams;
   } catch (error) {
     console.error("Error saat mengambil data stream:", error);
@@ -363,7 +363,7 @@ async function getGenres(option?: Option): Promise<Genre[]> {
         slug,
       });
     });
-    cache.set(cacheKey, genres);
+    if (genres.length) cache.set(cacheKey, genres);
     return genres;
   } catch (error) {
     console.error("Error saat mengambil data genre:", error);
@@ -390,7 +390,7 @@ async function getCharacters(option?: Option): Promise<Character[]> {
         slug,
       });
     });
-    cache.set(cacheKey, characters);
+    if (characters.length) cache.set(cacheKey, characters);
     return characters;
   } catch (error) {
     console.error("Error saat mengambil data character:", error);
@@ -470,7 +470,7 @@ async function getAnimesByDay(
       provider: Provider.ANIMASU,
       animes,
     });
-    cache.set(cacheKey, animes);
+    if (animes.length) cache.set(cacheKey, animes);
     return animes;
   } catch (error) {
     console.error("Error saat mengambil data anime:", error);
@@ -550,9 +550,11 @@ async function getScheduleAnimes(option?: Option): Promise<Schedules> {
         animes,
       });
 
-      schedules[$day as keyof Schedules] = animes;
+      if ($day && $day in schedules) {
+        schedules[$day as keyof Schedules] = animes;
+      }
     });
-    cache.set(cacheKey, schedules);
+    if (Object.values(schedules).some((arr) => arr.length)) cache.set(cacheKey, schedules);
   } catch (error) {
     console.error("Error saat mengambil data jadwal:", error);
   }
@@ -595,7 +597,10 @@ export async function getAnimesByAlphabet(
       const $$ = $(el);
 
       // Extract image data
-      const image = $$.find(".imgx img")?.attr("data-src")?.trim() || "";
+      const image =
+        $$.find(".imgx img")?.attr("data-src")?.trim() ||
+        $$.find(".imgx img")?.attr("src")?.trim() ||
+        "";
 
       // Extract title and slug
       const title = $$.find(".inx h2 a").text().trim();
@@ -603,7 +608,10 @@ export async function getAnimesByAlphabet(
       slug = slug.substring(0, slug.lastIndexOf("/")).split("/").pop() || "";
 
       // Extract type
-      const type = $($$.find(".inx span").get(3)).text().trim();
+      const type = $($$.find(".inx span").get(3))
+        .text()
+        .trim()
+        .replace(/^Jenis:\s*/i, "");
 
       // Extract episode
       const episode = $($$.find(".inx span").get(4))
@@ -633,7 +641,7 @@ export async function getAnimesByAlphabet(
       data: animes,
     };
 
-    cache.set(cacheKey, result);
+    if (result.data.length) cache.set(cacheKey, result);
 
     callGetAnimes({
       provider: Provider.ANIMASU,
